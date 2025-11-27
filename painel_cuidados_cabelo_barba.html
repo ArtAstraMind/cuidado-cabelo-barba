@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuidados — Cabelo + Barba</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#d4af37">
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("service-worker.js")
+        .then(() => console.log("✅ SW registrado"))
+        .catch(err => console.log("❌ Erro ao registrar SW:", err));
+    });
+  }
+</script>
+<style>
+  :root{
+    --bg:#0e0f14; --panel:#141726; --card:#1a1f2f; --muted:#93a1c6; --text:#e9eef9;
+    --gold:#d4af37; --gold-2:#f5d673; --gold-3:#b9931b;
+    --ok:#2ecc71; --warn:#f39c12; --bad:#e74c3c;
+    --input:#22283a; --shadow:0 14px 36px rgba(0,0,0,.28); --radius:20px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:radial-gradient(1200px 400px at 15% -10%, rgba(245,214,115,.08), transparent), linear-gradient(120deg,#0b0c10,#13172a);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1180px;margin:22px auto;padding:10px 16px 100px}
+  header{position:relative;overflow:hidden;border-radius:var(--radius);border:1px solid #2a3042;padding:26px 22px;background:
+    radial-gradient(1600px 300px at 30% -30%, rgba(212,175,55,.18), transparent),
+    linear-gradient(120deg,#121626,#171c33);
+    box-shadow:var(--shadow);
+  }
+  .glow{position:absolute;inset:-1px;border-radius:inherit;background:
+    conic-gradient(from 0deg, rgba(245,214,115,.24), rgba(212,175,55,.0) 35%, rgba(245,214,115,.18) 70%, rgba(212,175,55,.0) 100%);
+    filter:blur(28px);opacity:.35;pointer-events:none}
+  h1{margin:0;font-size:28px;letter-spacing:.2px}
+  .subtitle{margin-top:6px;color:var(--muted)}
+  .badge{display:inline-flex;gap:8px;align-items:center;margin-top:12px;background:#14192b;border:1px solid #2b3350;border-radius:999px;padding:7px 12px;color:#cfd6ec;font-size:12px}
+  .gold{color:var(--gold-2);font-weight:700}
+  .row{display:grid;gap:16px;grid-template-columns:1fr}
+  @media (min-width:1020px){ .row{grid-template-columns:2fr 1fr} }
+  .tabs{margin-top:18px;background:var(--panel);border:1px solid #28314b;border-radius:var(--radius);padding:8px;box-shadow:var(--shadow)}
+  .tab-head{display:flex;gap:8px;flex-wrap:wrap}
+  .tab-btn{flex:1 1 180px;background:#11162a;border:1px solid #2a314b;color:#d7e0f6;border-radius:14px;padding:12px 14px;cursor:pointer;transition:.25s;font-weight:700}
+  .tab-btn.active{background:linear-gradient(120deg,#1b2136,#2a3556); border-color:#3f4b73; color:var(--gold-2); box-shadow: inset 0 0 0 1px rgba(212,175,55,.38)}
+  .tab{display:none;margin-top:14px}
+  .tab.active{display:block}
+  .cards{display:grid;gap:14px;grid-template-columns:1fr}
+  @media (min-width:980px){ .cards{grid-template-columns:1fr 1fr} }
+  .card{background:linear-gradient(180deg,#1a1f2f,#161a29);border:1px solid #2a314b;border-radius:18px;padding:16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .card h3{margin:0 0 10px;font-size:18px}
+  label, .muted{color:#b9c3db;font-size:13px}
+  .small{font-size:12px;color:#9fb0d6}
+  input[type="text"], input[type="number"], textarea, select{
+    width:100%; background:var(--input); color:var(--text); border:1px solid #2b3550; border-radius:12px; padding:10px 12px; outline:none;
+  }
+  textarea{min-height:86px;resize:vertical}
+  .grid{display:grid;gap:10px}
+  .grid-2{grid-template-columns:1fr 1fr}
+  .grid-3{grid-template-columns:repeat(3,1fr)}
+  .check{display:flex;align-items:flex-start;gap:10px;margin:8px 0}
+  .check input{margin-top:2px;transform:scale(1.15)}
+  .hint{font-size:12px;color:#96a7c9;margin-top:4px}
+  .btn{background:linear-gradient(120deg,#202844,#2b365c); color:var(--gold-2); border:1px solid #3a4669; border-radius:12px; padding:10px 14px; font-weight:800; cursor:pointer}
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap}
+  .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#1f2742;border:1px solid #33406a;color:#cfd6ec;font-size:12px;margin:4px 6px 0 0}
+  .line{height:1px;background:#29324b;margin:10px 0 14px}
+  .kpi{display:flex;align-items:center;gap:12px;margin:6px 0}
+  .kpi b{font-size:18px;color:var(--gold-2)}
+  .progress{height:10px;background:#222a3f;border-radius:999px;overflow:hidden;border:1px solid #304064}
+  .bar{height:100%;background:linear-gradient(90deg,#cfa93a,#f5d673);width:0%}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+  .thumb{aspect-ratio:1/1;background:#101522;border:1px solid #28314a;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .thumb img{width:100%;height:100%;object-fit:cover}
+  .footer{margin-top:18px;text-align:center;color:#9fb0d6;font-size:12px}
+  .note{font-size:12px;color:#9fb0d6;margin-top:8px}
+  .warn{color:var(--warn)} .ok{color:var(--ok)}
+  canvas.chart{width:100%;height:220px;background:#0f1422;border:1px solid #2a314b;border-radius:14px}
+  .ba-wrap{position:relative;width:100%;max-width:780px;aspect-ratio:16/9;background:#0f1422;border:1px solid #2a314b;border-radius:14px;overflow:hidden}
+  .ba-left, .ba-right{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+  .ba-left img, .ba-right img{width:100%;height:100%;object-fit:cover}
+  .ba-divider{position:absolute;top:0;bottom:0;width:2px;background:linear-gradient(180deg, var(--gold-2), var(--gold));left:50%;transform:translateX(-1px);pointer-events:none}
+  .ba-range{position:absolute;left:0;right:0;bottom:10px}
+  .floating{position:absolute;right:12px;top:12px;background:rgba(15,20,34,.6);border:1px solid #2a314b;border-radius:12px;padding:6px 10px;font-size:12px}
+  @media print{ .tab-head, .btn, .ba-range, .floating { display:none !important; } body{background:white;color:black} .card{box-shadow:none;border-color:#bbb} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="glow"></div>
+    <h1>Cuidados — <span class="gold">Cabelo + Barba</span></h1>
+    <div class="subtitle">Tema <span class="gold">Dourado</span> • Interativo offline • Exportação para PDF • Instalável como App</div>
+    <div class="badge">💾 Dados salvos no dispositivo (localStorage)</div>
+  </header>
+
+  <div class="row">
+    <section class="tabs">
+      <div class="tab-head">
+        <button class="tab-btn active" data-tab="cabelo">🧴 Cabelo</button>
+        <button class="tab-btn" data-tab="barba">🧔 Barba</button>
+        <button class="tab-btn" data-tab="progresso">📊 Progresso & Fotos</button>
+        <button class="tab-btn" data-tab="comparar">🖼️ Antes & Depois</button>
+        <button class="tab-btn" data-tab="config">⚙️ Configurações</button>
+      </div>
+
+      <div id="tab-cabelo" class="tab active">
+        <div class="cards">
+          <div class="card">
+            <h3>Check-list Diário</h3>
+            <div class="check"><input type="checkbox" data-k="cabelo_shampoo"> <div><b>Shampoo hidratante</b> <span class="muted">(ISDIN / Vichy)</span></div></div>
+            <div class="check"><input type="checkbox" data-k="cabelo_mascara"> <div><b>Máscara nutritiva</b> <span class="muted">(Truss / Kérastase)</span></div></div>
+            <div class="check"><input type="checkbox" data-k="cabelo_capsulas"> <div><b>Cápsulas / Suplementos</b></div></div>
+            <div class="check"><input type="checkbox" data-k="cabelo_tonico"> <div><b>Tônico/Loção</b> <span class="muted">(opcional)</span></div></div>
+            <div class="line"></div>
+            <div class="grid grid-3">
+              <div><label>Densidade (0–10)</label><input type="number" min="0" max="10" step="1" data-k="cabelo_densidade"></div>
+              <div><label>Oleosidade (0–10)</label><input type="number" min="0" max="10" step="1" data-k="cabelo_oleo"></div>
+              <div><label>Queda (contagem/dia)</label><input type="number" min="0" step="1" data-k="cabelo_queda"></div>
+            </div>
+            <div class="line"></div>
+            <label>Observações do dia</label>
+            <textarea data-k="cabelo_obs"></textarea>
+            <div class="btn-row" style="margin-top:10px">
+              <button class="btn" onclick="markAll('cabelo',true)">Marcar tudo</button>
+              <button class="btn" onclick="markAll('cabelo',false)">Limpar</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Agenda Semanal — Cabelo</h3>
+            <div class="pill">Shampoo — diário</div>
+            <div class="pill">Máscara — Seg • Qui • Sáb</div>
+            <div class="pill">Cápsulas — diário</div>
+            <div class="line"></div>
+            <div class="grid grid-2">
+              <div><label>Dias da máscara</label><input type="text" data-k="cabelo_mask_days" placeholder="Seg, Qui, Sáb"></div>
+              <div><label>Meta de água (mL)</label><input type="number" min="0" step="50" data-k="agua_meta" placeholder="2000"></div>
+            </div>
+            <div class="line"></div>
+            <div class="kpi"><span class="muted">Consistência 7d</span><div class="progress" style="flex:1"><div id="bar-cabelo" class="bar"></div></div><b id="kpi-cabelo">0%</b></div>
+          </div>
+
+          <div class="card">
+            <h3>📈 Gráfico — Cabelo</h3>
+            <canvas id="chartCabelo" class="chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-barba" class="tab">
+        <div class="cards">
+          <div class="card">
+            <h3>Check-list Diário</h3>
+            <div class="check"><input type="checkbox" data-k="barba_minox_am"> <div><b>Minoxidil 5% — manhã</b></div></div>
+            <div class="check"><input type="checkbox" data-k="barba_minox_pm"> <div><b>Minoxidil 5% — noite</b></div></div>
+            <div class="check"><input type="checkbox" data-k="barba_hidratante"> <div><b>Hidratante facial leve</b></div></div>
+            <div class="check"><input type="checkbox" data-k="barba_shampoo"> <div><b>Shampoo facial</b></div></div>
+            <div class="line"></div>
+            <div class="grid grid-3">
+              <div><label>Densidade (0–10)</label><input type="number" min="0" max="10" step="1" data-k="barba_densidade"></div>
+              <div><label>Irritação (0–10)</label><input type="number" min="0" max="10" step="1" data-k="barba_irrit"></div>
+              <div><label>Oleosidade (0–10)</label><input type="number" min="0" max="10" step="1" data-k="barba_oleo"></div>
+            </div>
+            <div class="line"></div>
+            <label>Observações do dia</label>
+            <textarea data-k="barba_obs"></textarea>
+            <div class="btn-row" style="margin-top:10px">
+              <button class="btn" onclick="markAll('barba',true)">Marcar tudo</button>
+              <button class="btn" onclick="markAll('barba',false)">Limpar</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Agenda Semanal — Barba</h3>
+            <div class="pill">Minoxidil — 2x/dia (diário)</div>
+            <div class="pill">Dermaroller 0,5 mm — Ter • Sex</div>
+            <div class="line"></div>
+            <div class="grid grid-2">
+              <div><label>Dias do dermaroller</label><input type="text" data-k="barba_derma_days" placeholder="Ter, Sex"></div>
+              <div><label>Tempo de uso (meses)</label><input type="number" min="0" step="1" data-k="barba_meses" placeholder="6"></div>
+            </div>
+            <div class="line"></div>
+            <div class="kpi"><span class="muted">Consistência 7d</span><div class="progress" style="flex:1"><div id="bar-barba" class="bar"></div></div><b id="kpi-barba">0%</b></div>
+          </div>
+
+          <div class="card">
+            <h3>📈 Gráfico — Barba</h3>
+            <canvas id="chartBarba" class="chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-progresso" class="tab">
+        <div class="cards">
+          <div class="card">
+            <h3>Progresso Semanal</h3>
+            <div class="grid grid-3">
+              <div><label>Semana (AAAA‑MM‑DD)</label><input type="text" data-k="semana_ref" placeholder="2025-10-13"></div>
+              <div><label>Nota média — Cabelo</label><input type="number" min="0" max="10" step="1" data-k="media_cabelo"></div>
+              <div><label>Nota média — Barba</label><input type="number" min="0" max="10" step="1" data-k="media_barba"></div>
+            </div>
+            <div class="line"></div>
+            <label>Resumo da semana</label><textarea data-k="semana_resumo"></textarea>
+            <div class="line"></div>
+            <div class="btn-row">
+              <button class="btn" onclick="addSemana()">Salvar semana</button>
+              <button class="btn" onclick="exportar()">Exportar backup (.json)</button>
+              <input id="import" type="file" accept=".json" style="display:none" onchange="importar(event)">
+              <button class="btn" onclick="document.getElementById('import').click()">Importar backup</button>
+              <button class="btn" onclick="window.print()">Exportar PDF</button>
+            </div>
+            <div class="note">Semanas salvas:</div>
+            <div id="semanas"></div>
+          </div>
+
+          <div class="card">
+            <h3>Galeria de Fotos (local)</h3>
+            <div class="grid grid-2">
+              <div><label>Adicionar foto — Cabelo</label><input type="file" accept="image/*" onchange="addFoto(event,'cabelo')"></div>
+              <div><label>Adicionar foto — Barba</label><input type="file" accept="image/*" onchange="addFoto(event,'barba')"></div>
+            </div>
+            <div class="line"></div>
+            <div class="muted small">Cabelo</div>
+            <div id="galeria-cabelo" class="gallery"></div>
+            <div class="muted small" style="margin-top:8px">Barba</div>
+            <div id="galeria-barba" class="gallery"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-comparar" class="tab">
+        <div class="cards">
+          <div class="card" style="grid-column:1/-1">
+            <h3>Comparativo — Antes & Depois</h3>
+            <div class="floating">Arraste o controle para ver a diferença</div>
+            <div class="grid grid-2">
+              <div><label>Foto A (antes)</label><input type="file" accept="image/*" onchange="loadBA(event, 'A')"></div>
+              <div><label>Foto B (depois)</label><input type="file" accept="image/*" onchange="loadBA(event, 'B')"></div>
+            </div>
+            <div class="line"></div>
+            <div class="ba-wrap" id="baWrap">
+              <div class="ba-left"><img id="baA" alt="Antes"></div>
+              <div class="ba-right" id="baRight"><img id="baB" alt="Depois"></div>
+              <div class="ba-divider" id="baDivider"></div>
+              <input id="baRange" class="ba-range" type="range" min="0" max="100" value="50" oninput="slideBA(this.value)">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-config" class="tab">
+        <div class="cards">
+          <div class="card">
+            <h3>Preferências</h3>
+            <div class="grid grid-3">
+              <div><label>Horário lembrete — manhã</label><input type="text" data-k="hora_manha" placeholder="07:30"></div>
+              <div><label>Horário lembrete — noite</label><input type="text" data-k="hora_noite" placeholder="22:00"></div>
+              <div><label>Som do lembrete</label>
+                <select data-k="som"><option value="off">Silencioso</option><option value="ping">Ping</option><option value="bell">Sino</option></select>
+              </div>
+            </div>
+            <div class="line"></div>
+            <div class="btn-row"><button class="btn" onclick="testNotify()">Testar lembrete</button><button class="btn" onclick="resetAll()">Zerar painel</button></div>
+            <div class="note">Lembretes funcionam com a página aberta.</div>
+          </div>
+
+          <div class="card">
+            <h3>Produtos (editáveis)</h3>
+            <div class="grid grid-2">
+              <div><label>Shampoo</label><input type="text" data-k="prod_shampoo" placeholder="ISDIN / Vichy"></div>
+              <div><label>Máscara</label><input type="text" data-k="prod_mascara" placeholder="Truss / Kérastase"></div>
+              <div><label>Minoxidil</label><input type="text" data-k="prod_minox" placeholder="Kirkland 5% / Manipulado 5%"></div>
+              <div><label>Hidratante facial</label><input type="text" data-k="prod_hidra" placeholder="Niacinamida 5% + Pantenol"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <aside class="cards">
+      <div class="card">
+        <h3>Regras de Ouro</h3>
+        <div class="check"><input type="checkbox" data-k="regra_agua"><div>Beber <b>≥ 2 L</b> de água/dia</div></div>
+        <div class="check"><input type="checkbox" data-k="regra_sono"><div><b>7–8 h</b> de sono</div></div>
+        <div class="check"><input type="checkbox" data-k="regra_pausa"><div>Pausas planejadas</div></div>
+        <div class="check"><input type="checkbox" data-k="regra_fotos"><div>Fotos semanais consistentes</div></div>
+        <div class="check"><input type="checkbox" data-k="regra_consulta"><div>Revisão dermatológica 4–6 meses</div></div>
+      </div>
+
+      <div class="card">
+        <h3>Status de Hoje</h3>
+        <div class="kpi"><span class="muted">Cabelo</span><div class="progress" style="flex:1"><div id="barC" class="bar"></div></div><b id="kpiC">0%</b></div>
+        <div class="kpi"><span class="muted">Barba</span><div class="progress" style="flex:1"><div id="barB" class="bar"></div></div><b id="kpiB">0%</b></div>
+        <div class="hint">Atualiza ao marcar as tarefas.</div>
+      </div>
+
+      <div class="card">
+        <h3>Notas rápidas</h3>
+        <textarea data-k="notas_rapidas" placeholder="Qualquer lembrete importante..."></textarea>
+        <div class="line"></div>
+        <button class="btn" onclick="copyNotas()">Copiar notas</button>
+      </div>
+    </aside>
+  </div>
+
+  <div class="footer">Feito para Arthur • Use “Exportar PDF” para gerar um relatório semanal</div>
+</div>
+
+<audio id="ping"><source src="data:audio/wav;base64,UklGRhQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABYBAGZmZmZmZmY=" type="audio/wav"></audio>
+<audio id="bell"><source src="data:audio/wav;base64,UklGRhQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABYBAGZmZmZmZmY=" type="audio/wav"></audio>
+
+<script>
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+  const K = k => `arthur_rb_${k}`;
+  const save = (k,v) => localStorage.setItem(K(k), JSON.stringify(v));
+  const load = (k, d=null) => { try{ const v = localStorage.getItem(K(k)); return v? JSON.parse(v):d }catch(e){ return d } };
+
+  function hydrate(){
+    $$('input[type="checkbox"], input[type="number"], input[type="text"], textarea, select').forEach(el=>{
+      const key = el.dataset.k; if(!key) return;
+      const val = load(key);
+      if(val!==null){ if(el.type==='checkbox') el.checked = !!val; else el.value = val; }
+      el.addEventListener('input', ()=>{ save(key, el.type==='checkbox'? el.checked : el.value); render(); });
+      if(el.type==='checkbox') el.addEventListener('change', ()=>{ save(key, el.checked); render(); });
+    });
+    render(); renderSemanas(); renderFotos(); drawCharts();
+  }
+
+  $$('.tab-btn').forEach(btn=>btn.addEventListener('click',()=>{
+    $$('.tab-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    $$('.tab').forEach(t=>t.classList.remove('active'));
+    $('#tab-'+btn.dataset.tab).classList.add('active');
+    if(btn.dataset.tab==='cabelo' || btn.dataset.tab==='barba') drawCharts();
+  }));
+
+  function markAll(prefix, val){
+    $$(`[data-k^="${prefix}_"]`).forEach(el=>{ if(el.type==='checkbox'){ el.checked = val; save(el.dataset.k, val); } });
+    render();
+  }
+
+  const pct = (a,b) => b? Math.round((a/b)*100):0;
+  function render(){
+    const cItems = ['cabelo_shampoo','cabelo_mascara','cabelo_capsulas','cabelo_tonico'];
+    const cDone = cItems.filter(k=>load(k)===true).length;
+    $('#kpiC').textContent = pct(cDone,cItems.length)+'%'; $('#barC').style.width = pct(cDone,cItems.length)+'%';
+    $('#kpi-cabelo').textContent = $('#kpiC').textContent; $('#bar-cabelo').style.width = $('#barC').style.width;
+
+    const bItems = ['barba_minox_am','barba_minox_pm','barba_hidratante','barba_shampoo'];
+    const bDone = bItems.filter(k=>load(k)===true).length;
+    $('#kpiB').textContent = pct(bDone,bItems.length)+'%'; $('#barB').style.width = pct(bDone,bItems.length)+'%';
+    $('#kpi-barba').textContent = $('#kpiB').textContent; $('#bar-barba').style.width = $('#barB').style.width;
+  }
+
+  function addSemana(){
+    const obj = { semana_ref: load('semana_ref',''), media_cabelo: Number(load('media_cabelo',0)), media_barba: Number(load('media_barba',0)), semana_resumo: load('semana_resumo','') };
+    const arr = load('semanas',[]); arr.unshift({...obj, id: Date.now()}); save('semanas',arr);
+    const hc = load('hist_cabelo',[]); hc.push({x: obj.semana_ref, y: obj.media_cabelo}); save('hist_cabelo',hc);
+    const hb = load('hist_barba',[]); hb.push({x: obj.semana_ref, y: obj.media_barba}); save('hist_barba',hb);
+    renderSemanas(); drawCharts(true); alert('Semana salva!');
+  }
+  function renderSemanas(){
+    const box = $('#semanas'); box.innerHTML=''; const arr = load('semanas',[]);
+    if(!arr.length){ box.innerHTML='<div class="muted small">Nenhum registro ainda.</div>'; return }
+    arr.forEach(s=>{ const div=document.createElement('div'); div.className='pill'; div.style.display='flex'; div.style.alignItems='center'; div.style.gap='10px';
+      div.innerHTML=`📅 <b>${s.semana_ref||'—'}</b> • Cabelo ${s.media_cabelo}/10 • Barba ${s.media_barba}/10`; div.title=s.semana_resumo||''; box.appendChild(div); });
+  }
+
+  function exportar(){
+    const data = {}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k.startsWith('arthur_rb_')) data[k]=localStorage.getItem(k); }
+    const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='backup_rotina_cabelo_barba.json'; a.click();
+  }
+  function importar(ev){
+    const f = ev.target.files[0]; if(!f) return; const reader=new FileReader();
+    reader.onload=e=>{ try{ const obj=JSON.parse(e.target.result); Object.entries(obj).forEach(([k,v])=> localStorage.setItem(k,v)); hydrate(); alert('Backup importado!'); }catch(e){ alert('Arquivo inválido'); } };
+    reader.readAsText(f);
+  }
+
+  function addFoto(ev, tipo){
+    const f = ev.target.files[0]; if(!f) return; const reader=new FileReader();
+    reader.onload=e=>{ const arr=load(`fotos_${tipo}`,[]); arr.unshift({src:e.target.result, ts:new Date().toISOString()}); save(`fotos_${tipo}`,arr); renderFotos(); };
+    reader.readAsDataURL(f);
+  }
+  function renderFotos(){
+    ['cabelo','barba'].forEach(tipo=>{ const box=$('#galeria-'+tipo); box.innerHTML=''; const arr=load(`fotos_${tipo}`,[]);
+      arr.forEach(f=>{ const d=document.createElement('div'); d.className='thumb'; d.innerHTML=`<img alt="${tipo}" src="${f.src}">`; box.appendChild(d); });
+    });
+  }
+
+  function copyNotas(){ const v = load('notas_rapidas',''); navigator.clipboard.writeText(v||'').then(()=>alert('Notas copiadas!')); }
+  function resetAll(){ if(!confirm('Apagar todos os dados?')) return; Object.keys(localStorage).forEach(k=>{ if(k.startsWith('arthur_rb_')) localStorage.removeItem(k); }); location.reload(); }
+
+  function notify(txt){ if(Notification && Notification.permission!=='granted'){ Notification.requestPermission(); } try{ new Notification('Rotina — lembrete', { body: txt }); }catch(e){} }
+  function testNotify(){ notify('Teste de lembrete funcionando.'); }
+  function tick(){ const now=new Date(); const HH=String(now.getHours()).padStart(2,'0'); const MM=String(now.getMinutes()).padStart(2,'0'); const cur=`${HH}:${MM}`; const manha=load('hora_manha',''); const noite=load('hora_noite',''); if(cur===manha) notify('Hora do cuidado da manhã (cabelo + minoxidil).'); if(cur===noite) notify('Hora do cuidado da noite (cabelo + minoxidil).'); }
+  setInterval(tick, 30*1000);
+
+  function drawLine(ctx, pts, anim=1){
+    if(pts.length<2){ ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height); return; }
+    const w=ctx.canvas.width, h=ctx.canvas.height; ctx.clearRect(0,0,w,h);
+    ctx.strokeStyle='#243052'; ctx.lineWidth=1;
+    for(let i=0;i<=10;i++){ const y=h-(i/10)*h; ctx.beginPath(); ctx.moveTo(40,y); ctx.lineTo(w-10,y); ctx.stroke(); ctx.fillStyle='#6e7ea8'; ctx.font='12px Inter'; ctx.fillText(i,10,y-2); }
+    const N=pts.length; const xs=pts.map((_,i)=>40+(i/Math.max(N-1,1))*(w-60)); const ys=pts.map(p=>h-(Math.max(0,Math.min(10,p.y))/10)*h);
+    ctx.strokeStyle='#f5d673'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(xs[0],ys[0]);
+    const lastIdx=Math.floor((N-1)*anim); for(let i=1;i<=lastIdx;i++){ ctx.lineTo(xs[i],ys[i]); }
+    const frac=(N-1)*anim-lastIdx; if(lastIdx<N-1){ const xA=xs[lastIdx], yA=ys[lastIdx]; const xB=xs[lastIdx+1], yB=ys[lastIdx+1]; ctx.lineTo(xA+(xB-xA)*frac, yA+(yB-yA)*frac); } ctx.stroke();
+    ctx.fillStyle='#d4af37'; for(let i=0;i<=lastIdx;i++){ ctx.beginPath(); ctx.arc(xs[i],ys[i],3,0,Math.PI*2); ctx.fill(); }
+  }
+  function animateChart(ctx, pts){ let t=0; const step=()=>{ t=Math.min(1,t+0.03); drawLine(ctx,pts,t); if(t<1) requestAnimationFrame(step); }; step(); }
+  const getSeries = k => (load(k,[])).filter(p=>p && typeof p.y==='number' && !isNaN(p.y));
+  function drawCharts(){ const c=$('#chartCabelo'); const b=$('#chartBarba'); [c,b].forEach(cv=>{ const rect=cv.getBoundingClientRect(); const dpr=window.devicePixelRatio||1; cv.width=Math.max(600,Math.floor(rect.width*dpr)); cv.height=Math.floor(220*dpr); cv.style.height='220px'; }); animateChart(c.getContext('2d'), getSeries('hist_cabelo')); animateChart(b.getContext('2d'), getSeries('hist_barba')); }
+  window.addEventListener('resize', drawCharts);
+  function loadBA(ev, which){ const f=ev.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=e=>{ if(which==='A') $('#baA').src=e.target.result; else $('#baB').src=e.target.result; }; r.readAsDataURL(f); }
+  function slideBA(v){ const right=$('#baRight'); const divider=$('#baDivider'); const pct=Number(v); right.style.clipPath=`inset(0 0 0 ${pct}%)`; divider.style.left=pct+'%'; }
+  hydrate();
+</script>
+</body>
+</html>
